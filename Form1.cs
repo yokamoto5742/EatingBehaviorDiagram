@@ -57,14 +57,43 @@ namespace EatingBehaviorDiagram
             }
 
             string line = File.ReadLines(CSV_PATH, Encoding.GetEncoding("shift_jis")).First();
-            string[] fields = line.Split(',');
             
-            if (fields.Length < 3)
+            // デバッグ用: 読み込んだ行の内容を確認
+            UpdateStatus($"読み込んだ行: {line}");
+            
+            // カンマ、タブ、セミコロンなど複数の区切り文字に対応
+            string[] separators = { ",", "\t", ";" };
+            string[] fields = null;
+            
+            foreach (string separator in separators)
             {
-                throw new InvalidDataException("CSVファイルの形式が正しくありません。");
+                var testFields = line.Split(new string[] { separator }, StringSplitOptions.None);
+                if (testFields.Length >= 3)
+                {
+                    fields = testFields;
+                    break;
+                }
+            }
+            
+            if (fields == null || fields.Length < 3)
+            {
+                throw new InvalidDataException($"CSVファイルの形式が正しくありません。フィールド数: {fields?.Length ?? 0}");
             }
 
+            // フィールドの前後の空白を除去し、引用符も除去
+            for (int i = 0; i < fields.Length; i++)
+            {
+                fields[i] = fields[i].Trim().Trim('"', '\'');
+            }
+            
             string patientId = fields[2];
+            
+            // 患者IDが空の場合のチェック
+            if (string.IsNullOrWhiteSpace(patientId))
+            {
+                throw new InvalidDataException("患者IDが空です。");
+            }
+            
             UpdateStatus($"患者ID: {patientId} を取得しました。");
             
             return patientId;
