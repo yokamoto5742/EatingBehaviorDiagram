@@ -30,11 +30,12 @@ namespace EatingBehaviorDiagram
             {
                 UpdateStatus("処理を開始します...");
 
-                string patientId = ReadPatientIdFromCsv();
+                string[] csvData = ReadCsvFirstRow();  // 全データを取得
+                string patientId = csvData.Length > 6 ? csvData[6] : csvData[2];  // 患者IDの取得（G列優先、なければC列）
                 string fileName = GenerateFileName(patientId);
                 string outputPath = Path.Combine(OUTPUT_DIR, fileName + ".xlsm");
 
-                ProcessExcelFile(patientId, outputPath);
+                ProcessExcelFile(csvData, outputPath);  // 全データを渡す
                 OpenExcelFile(outputPath);
 
                 UpdateStatus("処理が正常に完了しました。");
@@ -47,7 +48,7 @@ namespace EatingBehaviorDiagram
             }
         }
 
-        private string ReadPatientIdFromCsv()
+        private string[] ReadCsvFirstRow()
         {
             UpdateStatus("CSVファイルを読み込み中...");
             
@@ -57,46 +58,20 @@ namespace EatingBehaviorDiagram
             }
 
             string line = File.ReadLines(CSV_PATH, Encoding.GetEncoding("shift_jis")).First();
-            
-            // デバッグ用: 読み込んだ行の内容を確認
             UpdateStatus($"読み込んだ行: {line}");
             
-            // カンマ、タブ、セミコロンなど複数の区切り文字に対応
-            string[] separators = { ",", "\t", ";" };
-            string[] fields = null;
+            // カンマ区切りで分割（必要に応じてタブやセミコロンも対応）
+            string[] fields = line.Split(',');
             
-            foreach (string separator in separators)
-            {
-                var testFields = line.Split(new string[] { separator }, StringSplitOptions.None);
-                if (testFields.Length >= 3)
-                {
-                    fields = testFields;
-                    break;
-                }
-            }
-            
-            if (fields == null || fields.Length < 3)
-            {
-                throw new InvalidDataException($"CSVファイルの形式が正しくありません。フィールド数: {fields?.Length ?? 0}");
-            }
-
-            // フィールドの前後の空白を除去し、引用符も除去
+            // 各フィールドの前後の空白と引用符を除去
             for (int i = 0; i < fields.Length; i++)
             {
                 fields[i] = fields[i].Trim().Trim('"', '\'');
             }
             
-            string patientId = fields[2];
+            UpdateStatus($"CSVから {fields.Length} 個のフィールドを取得しました。");
             
-            // 患者IDが空の場合のチェック
-            if (string.IsNullOrWhiteSpace(patientId))
-            {
-                throw new InvalidDataException("患者IDが空です。");
-            }
-            
-            UpdateStatus($"患者ID: {patientId} を取得しました。");
-            
-            return patientId;
+            return fields;  // 全フィールドを返す
         }
 
         private string GenerateFileName(string patientId)
@@ -112,7 +87,7 @@ namespace EatingBehaviorDiagram
             return fileName;
         }
 
-        private void ProcessExcelFile(string patientId, string outputPath)
+        private void ProcessExcelFile(string[] csvData, string outputPath)
         {
             UpdateStatus("Excelファイルを処理中...");
             
@@ -147,8 +122,11 @@ namespace EatingBehaviorDiagram
                     throw new Exception("共通情報シートが見つかりません。");
                 }
 
-                commonSheet.Cells[1, 3] = patientId;
-                commonSheet.Cells[1, 10] = txtDepartmentCode.Text;
+                // CSVの全データを1行目に書き込む
+                for (int i = 0; i < csvData.Length; i++)
+                {
+                    commonSheet.Cells[1, i + 1] = csvData[i];  // Excelは1ベースインデックス
+                }
 
                 if (!Directory.Exists(OUTPUT_DIR))
                 {
