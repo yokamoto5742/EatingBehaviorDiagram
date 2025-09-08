@@ -17,7 +17,7 @@ namespace EatingBehaviorDiagram
         private const string CSV_PATH = @"C:\InnoKarte\pat.csv";
         private const string EXCEL_SOURCE_PATH = @"C:\Shinseikai\EatingBehaviorDiagram\食行動ダイアグラム.xlsm";
         private const string OUTPUT_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\temp";
-        private const string DOCUMENT_NUMBER = "364110";
+        private const string DOCUMENT_NUMBER = "36411";
 
         public Form1()
         {
@@ -31,11 +31,13 @@ namespace EatingBehaviorDiagram
                 UpdateStatus("処理を開始します...");
 
                 string[] csvData = ReadCsvFirstRow();  // 全データを取得
-                string patientId = csvData.Length > 6 ? csvData[6] : csvData[2];  // 患者IDの取得（G列優先、なければC列）
-                string fileName = GenerateFileName(patientId);
+                string patientId = csvData[2];
+                string doctorId = csvData[9];
+                string departmentcode = csvData[13];
+                string fileName = GenerateFileName(patientId, doctorId, departmentcode);
                 string outputPath = Path.Combine(OUTPUT_DIR, fileName + ".xlsm");
 
-                ProcessExcelFile(csvData, outputPath);  // 全データを渡す
+                ProcessExcelFile(csvData, outputPath);
                 OpenExcelFile(outputPath);
 
                 UpdateStatus("処理が正常に完了しました。");
@@ -74,11 +76,11 @@ namespace EatingBehaviorDiagram
             return fields;  // 全フィールドを返す
         }
 
-        private string GenerateFileName(string patientId)
+        private string GenerateFileName(string patientId , string doctorId, string departmentCode)
         {
             string paddedPatientId = patientId.PadLeft(9, '0');
-            string paddedDepartmentCode = txtDepartmentCode.Text.PadLeft(3, '0');
-            string paddedDoctorId = txtDoctorId.Text.PadLeft(5, '0');
+            string paddedDepartmentCode = departmentCode.PadLeft(3, '0');
+            string paddedDoctorId = doctorId.PadLeft(5, '0');
             string dateTime = DateTime.Now.ToString("yyyyMMddHHmmss");
 
             string fileName = paddedPatientId + DOCUMENT_NUMBER + paddedDepartmentCode + paddedDoctorId + dateTime;
