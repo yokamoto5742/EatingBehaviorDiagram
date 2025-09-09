@@ -41,10 +41,8 @@
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Data" />
     <Reference Include="System.Xml" />
-    <Reference Include="Microsoft.Office.Interop.Excel">
-      <HintPath>$(ProgramFiles)\Microsoft Office\Office16\EXCEL.EXE</HintPath>
-      <EmbedInteropTypes>true</EmbedInteropTypes>
-    </Reference>
+    <PackageReference Include="Microsoft.Office.Interop.Excel" Version="15.0.4795.1001" />
+    <Reference Include="System.Configuration" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Program.cs" />

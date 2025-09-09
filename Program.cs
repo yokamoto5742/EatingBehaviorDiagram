@@ -80,7 +80,7 @@ using System.Configuration;
             }
         }
 
-        private static void WriteLog(string logPath, string message)
+        internal static void WriteLog(string logPath, string message)
         {
             try
             {
@@ -93,7 +93,7 @@ using System.Configuration;
             }
         }
 
-        private static void CleanupOldLogFiles(string logPath)
+        internal static void CleanupOldLogFiles(string logPath)
         {
             try
             {
@@ -142,7 +142,7 @@ using System.Configuration;
             }
         }
 
-        private static string[] ReadCsvFirstRow(string logPath)
+        internal static string[] ReadCsvFirstRow(string logPath)
         {
             WriteLog(logPath, "CSVファイルを読み込み中...");
             
@@ -168,7 +168,7 @@ using System.Configuration;
             return fields;
         }
 
-        private static string GenerateFileName(string patientId, string doctorId, string departmentCode, string logPath)
+        internal static string GenerateFileName(string patientId, string doctorId, string departmentCode, string logPath)
         {
             string paddedPatientId = patientId.PadLeft(9, '0');
             string paddedDepartmentCode = departmentCode.PadLeft(3, '0');
