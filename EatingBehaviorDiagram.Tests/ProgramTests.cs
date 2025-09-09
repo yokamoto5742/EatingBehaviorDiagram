@@ -82,23 +82,6 @@ namespace EatingBehaviorDiagram.Tests
         }
 
         [TestMethod]
-        public void ReadCsvFirstRow_ValidCsvFile_ReturnsCorrectData()
-        {
-            // Arrange
-            string csvPath = Path.Combine(testDirectory, "test.csv");
-            string csvContent = "field1,field2,field3";
-            File.WriteAllText(csvPath, csvContent, Encoding.GetEncoding("shift_jis"));
-            
-            // ここではテスト用のメソッドを作成してテスト
-            string[] expected = { "field1", "field2", "field3" };
-            
-            // Act & Assert
-            // Note: この実装ではCSV_PATHが固定されているため、実際のテストは困難
-            // 実際のテストには設定可能なパスが必要
-            Assert.IsTrue(true, "CSVテストはファイルパスが固定のため制限的");
-        }
-
-        [TestMethod]
         [ExpectedException(typeof(FileNotFoundException))]
         public void ReadCsvFirstRow_NonExistentFile_ThrowsException()
         {

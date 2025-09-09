@@ -1,6 +1,7 @@
 using System;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 
 namespace EatingBehaviorDiagram.Tests
 {
