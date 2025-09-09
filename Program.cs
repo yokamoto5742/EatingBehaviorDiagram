@@ -35,6 +35,9 @@ using System.Configuration;
                 string logPath = Path.Combine(LOG_DIR, $"process_{DateTime.Now:yyyyMMddHHmmss}.log");
                 
                 WriteLog(logPath, "処理を開始します...");
+                
+                // 古いログファイルの削除
+                CleanupOldLogFiles(logPath);
 
                 // CSVデータの読み込み
                 string[] csvData = ReadCsvFirstRow(logPath);
@@ -87,6 +90,55 @@ using System.Configuration;
             catch
             {
                 // ログ書き込みに失敗しても処理は継続
+            }
+        }
+
+        private static void CleanupOldLogFiles(string logPath)
+        {
+            try
+            {
+                WriteLog(logPath, "古いログファイルのクリーンアップを開始します...");
+                
+                if (!Directory.Exists(LOG_DIR))
+                {
+                    return;
+                }
+
+                string retentionDaysStr = ConfigurationManager.AppSettings["LogRetentionDays"] ?? "14";
+                if (!int.TryParse(retentionDaysStr, out int retentionDays))
+                {
+                    retentionDays = 14;
+                }
+
+                DateTime cutoffDate = DateTime.Now.AddDays(-retentionDays);
+                WriteLog(logPath, $"保持期限: {cutoffDate:yyyy-MM-dd}");
+
+                string[] logFiles = Directory.GetFiles(LOG_DIR, "*.log");
+                int deletedCount = 0;
+
+                foreach (string logFile in logFiles)
+                {
+                    FileInfo fileInfo = new FileInfo(logFile);
+                    if (fileInfo.CreationTime < cutoffDate)
+                    {
+                        try
+                        {
+                            File.Delete(logFile);
+                            deletedCount++;
+                            WriteLog(logPath, $"削除しました: {Path.GetFileName(logFile)}");
+                        }
+                        catch (Exception ex)
+                        {
+                            WriteLog(logPath, $"ログファイル削除エラー {Path.GetFileName(logFile)}: {ex.Message}");
+                        }
+                    }
+                }
+
+                WriteLog(logPath, $"ログクリーンアップ完了: {deletedCount}個のファイルを削除しました");
+            }
+            catch (Exception ex)
+            {
+                WriteLog(logPath, $"ログクリーンアップエラー: {ex.Message}");
             }
         }
 
