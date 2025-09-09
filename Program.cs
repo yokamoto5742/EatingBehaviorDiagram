@@ -8,12 +8,14 @@ using Excel = Microsoft.Office.Interop.Excel;
 
 namespace EatingBehaviorDiagram
 {
+using System.Configuration;
+
     internal static class Program
     {
         private const string CSV_PATH = @"C:\InnoKarte\pat.csv";
         private const string EXCEL_SOURCE_PATH = @"C:\Shinseikai\EatingBehaviorDiagram\食行動ダイアグラム.xlsm";
         private const string OUTPUT_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\temp";
-        private const string DOCUMENT_NUMBER = "36411";
+        private static readonly string DOCUMENT_NUMBER = ConfigurationManager.AppSettings["DocumentNumber"] ?? "36411";
         private const string LOG_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\logs";
 
         /// <summary>
