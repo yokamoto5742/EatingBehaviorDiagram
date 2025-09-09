@@ -32,7 +32,7 @@ using System.Configuration;
                     Directory.CreateDirectory(LOG_DIR);
                 }
 
-                string logPath = Path.Combine(LOG_DIR, $"process_{DateTime.Now:yyyyMMddHHmmss}.log");
+                string logPath = Path.Combine(LOG_DIR, $"process_{DateTime.Now:yyyyMMdd}.log");
                 
                 WriteLog(logPath, "処理を開始します...");
                 
@@ -60,7 +60,7 @@ using System.Configuration;
             catch (Exception ex)
             {
                 // エラーログをファイルに出力
-                string errorLogPath = Path.Combine(LOG_DIR, $"error_{DateTime.Now:yyyyMMddHHmmss}.log");
+                string errorLogPath = Path.Combine(LOG_DIR, $"error_{DateTime.Now:yyyyMMdd}.log");
                 
                 try
                 {
@@ -69,7 +69,8 @@ using System.Configuration;
                         Directory.CreateDirectory(LOG_DIR);
                     }
                     
-                    File.WriteAllText(errorLogPath, $"エラー: {ex.Message}\r\n{ex.StackTrace}");
+                    string errorMessage = $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] エラー: {ex.Message}{Environment.NewLine}{ex.StackTrace}{Environment.NewLine}";
+                    File.AppendAllText(errorLogPath, errorMessage);
                 }
                 catch
                 {
