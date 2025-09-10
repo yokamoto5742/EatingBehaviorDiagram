@@ -41,6 +41,11 @@ using System.Configuration;
 
                 // CSVデータの読み込み
                 string[] csvData = ReadCsvFirstRow(logPath);
+                if (csvData.Length == 0)
+                {
+                    WriteLog(logPath, "CSVファイルが存在しないため、処理を終了します");
+                    return;
+                }
                 string patientId = csvData[2];
                 string doctorId = csvData[9];
                 string departmentCode = csvData[13];
@@ -149,7 +154,8 @@ using System.Configuration;
             
             if (!File.Exists(CSV_PATH))
             {
-                throw new FileNotFoundException($"CSVファイルが見つかりません: {CSV_PATH}");
+                WriteLog(logPath, $"CSVファイルが見つかりません: {CSV_PATH} - 正常終了します");
+                return new string[0];
             }
 
             string line = File.ReadLines(CSV_PATH, Encoding.GetEncoding("shift_jis")).First();
