@@ -14,7 +14,7 @@ using System.Configuration;
     {
         private const string CSV_PATH = @"C:\InnoKarte\pat.csv";
         private const string EXCEL_SOURCE_PATH = @"C:\Shinseikai\EatingBehaviorDiagram\食行動ダイアグラム.xlsm";
-        private const string OUTPUT_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\temp";
+        private static readonly string OUTPUT_DIR = ConfigurationManager.AppSettings["OutputDirectory"] ?? Environment.GetEnvironmentVariable("TEMP");
         private static readonly string DOCUMENT_NUMBER = ConfigurationManager.AppSettings["DocumentNumber"] ?? "36411";
         private const string LOG_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\logs";
 
