@@ -14,9 +14,23 @@ using System.Configuration;
     {
         private const string CSV_PATH = @"C:\InnoKarte\pat.csv";
         private const string EXCEL_SOURCE_PATH = @"C:\Shinseikai\EatingBehaviorDiagram\食行動ダイアグラム.xlsm";
-        private static readonly string OUTPUT_DIR = ConfigurationManager.AppSettings["OutputDirectory"] ?? Environment.GetEnvironmentVariable("TEMP");
+        private static readonly string OUTPUT_DIR = GetExpandedOutputDirectory();
         private static readonly string DOCUMENT_NUMBER = ConfigurationManager.AppSettings["DocumentNumber"] ?? "36411";
         private const string LOG_DIR = @"C:\Shinseikai\EatingBehaviorDiagram\logs";
+
+        private static string GetExpandedOutputDirectory()
+        {
+            string outputDir = ConfigurationManager.AppSettings["OutputDirectory"];
+            
+            if (string.IsNullOrEmpty(outputDir))
+            {
+                // 設定が空の場合はデフォルトでTEMPフォルダを使用
+                return Environment.GetEnvironmentVariable("TEMP");
+            }
+            
+            // 環境変数を展開 (%TEMP%などが実際のパスに変換される)
+            return Environment.ExpandEnvironmentVariables(outputDir);
+        }
 
         /// <summary>
         /// アプリケーションのメイン エントリ ポイントです。

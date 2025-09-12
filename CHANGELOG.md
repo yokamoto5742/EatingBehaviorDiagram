@@ -1,5 +1,29 @@
 # 変更履歴
 
+## [1.2.2] - 2025-09-12
+
+### 機能拡張
+- **環境変数対応強化**: OutputDirectoryで任意の環境変数を使用可能に
+  - App.configで `%TEMP%`, `%USERPROFILE%`, `%USERPROFILE%\Documents` 等の環境変数を指定可能
+  - Environment.ExpandEnvironmentVariables() による自動展開機能追加
+
+### 技術仕様更新
+- GetExpandedOutputDirectory() メソッド追加
+- App.config OutputDirectory 設定値をデフォルト `%TEMP%` に変更
+- 設定が空の場合は自動的に TEMP フォルダを使用
+
+## [1.2.1] - 2025-09-10
+
+### 変更
+- **pat.csv不在時の正常終了**: CSVファイルが存在しない場合、エラーではなく正常終了するように変更
+- **一時ファイル保存先の設定化**: OUTPUT_DIRを環境変数TEMP（デフォルト）とし、App.configで変更可能に
+
+### 技術仕様更新
+- App.config 設定項目追加:
+  - `OutputDirectory`: 一時ファイル保存先（デフォルト: 環境変数TEMP）
+- ReadCsvFirstRow メソッド: FileNotFoundException の代わりに空配列を返すように変更
+- Main メソッド: CSV読み込み結果が空の場合の正常終了処理を追加
+
 ## [1.2.0] - 2025-09-09
 
 ### 追加
